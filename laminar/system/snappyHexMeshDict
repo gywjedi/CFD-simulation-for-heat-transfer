@@ -1,0 +1,87 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  9
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#includeEtc "caseDicts/mesh/generation/snappyHexMeshDict.cfg"
+
+castellatedMesh true;
+snap            true;
+addLayers       false;
+
+geometry
+{
+    flowdomain
+    {
+        type triSurfaceMesh;
+        file "domain.stl";
+
+        regions
+        {
+            inlet          { name inlet;     }
+            outlet         { name outlet;    }
+            metalwall      { name metalwall;     }
+            wall           { name wall;    }
+        }
+    }
+
+    fluidToMetal
+    {
+        type triSurfaceMesh;
+        file "fluidTocylinder.stl";
+    }
+};
+
+castellatedMeshControls
+{
+    refinementSurfaces
+    {
+        flowdomain
+        {
+            level (0 0);
+            regions
+            {
+                inlet      { level (0 0); patchInfo { type patch; } }
+                outlet     { level (0 0); patchInfo { type patch; } }
+                metalwall  { level (1 1); patchInfo { type wall;  } }
+                wall       { level (1 1); patchInfo { type wall;  } }
+            }
+        }
+
+        fluidToMetal
+        {
+            level (2 2);
+            faceZone 	fluidToMetal;
+            cellZone 	metal;
+            mode        insidePoint;
+            insidePoint (-0.01 0.000 0.005);
+        }
+    }
+
+    nCellsBetweenLevels 3;
+
+    locationInMesh (-0.01 0.000 0.005);
+}
+
+addLayersControls
+{
+    relativeSizes       true;
+    minThickness        0.5;
+    finalLayerThickness 2.0;
+    expansionRatio      1.1;
+    layers
+    {}
+}
+
+// ************************************************************************* //
